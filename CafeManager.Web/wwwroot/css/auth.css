@@ -1,0 +1,54 @@
+/* ═══════════════ AUTHENTICATION PAGES ═══════════════ */
+
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    padding: 40px 0;
+}
+
+[data-bs-theme="dark"] .auth-wrapper {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+}
+
+.auth-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+    border: 1px solid var(--border-color);
+}
+
+.auth-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-main);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+.auth-form .form-floating > .form-control {
+    border-radius: 8px;
+    border-color: var(--border-color);
+    background-color: var(--bg-main);
+    color: var(--text-main);
+}
+
+.auth-form .form-floating > .form-control:focus {
+    border-color: var(--c-primary);
+    box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+    background-color: var(--bg-card);
+}
+
+.auth-btn {
+    border-radius: 8px;
+    padding: 12px;
+    font-weight: 600;
+    transition: var(--transition-fast);
+}
+
+.auth-register .auth-card {
+    padding: 40px 50px;
+}

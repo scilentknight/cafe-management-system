@@ -1,0 +1,73 @@
+@model IEnumerable<FeedbackListViewModel>
+@{
+    ViewData["Title"] = "Feedback";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800"><i class="bi bi-chat-square-text text-primary me-2"></i>Customer Feedback</h1>
+            <p class="text-muted small mb-0">Review and respond to customer feedback.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Add Feedback</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Customer</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="6" class="text-center py-4 text-muted">No feedback yet.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var fb in Model)
+                            {
+                                <tr>
+                                    <td>@(fb.CustomerName ?? "Anonymous")</td>
+                                    <td>
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <i class="bi bi-star@(i <= fb.Rating ? "-fill text-warning" : " text-muted")"></i>
+                                        }
+                                    </td>
+                                    <td class="text-truncate" style="max-width: 250px;">@fb.Comment</td>
+                                    <td>@fb.Date.ToString("yyyy-MM-dd")</td>
+                                    <td>
+                                        @if (fb.IsResolved)
+                                        {
+                                            <span class="badge bg-success">Resolved</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <a asp-action="Edit" asp-route-id="@fb.Id" class="btn btn-sm btn-light border me-1"><i class="bi bi-pencil"></i></a>
+                                        <form asp-action="Delete" asp-route-id="@fb.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this feedback?');">
+                                            <button type="submit" class="btn btn-sm btn-light border text-danger"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

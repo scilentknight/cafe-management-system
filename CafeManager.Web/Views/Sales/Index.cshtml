@@ -1,0 +1,239 @@
+@model SalesViewModel
+@{
+    ViewData["Title"] = "Sales & Revenue";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Sales & Revenue</h1>
+            <p class="text-muted small mb-0">Overview of sales performance and top products.</p>
+        </div>
+        <a asp-controller="Order" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-receipt me-1"></i>View Orders
+        </a>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm h-100 border-0" style="border-left:4px solid #4e73df!important;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">Today's Revenue</div>
+                            <div class="h4 mb-0 fw-bold">$@Model.TodayRevenue.ToString("N2")</div>
+                            <small class="text-muted">@Model.TodayOrders orders today</small>
+                        </div>
+                        <div class="text-primary opacity-25">
+                            <i class="bi bi-cash-stack fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm h-100 border-0" style="border-left:4px solid #1cc88a!important;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-xs fw-bold text-success text-uppercase mb-1">This Week</div>
+                            <div class="h4 mb-0 fw-bold">$@Model.WeekRevenue.ToString("N2")</div>
+                            <small class="text-muted">Current week revenue</small>
+                        </div>
+                        <div class="text-success opacity-25">
+                            <i class="bi bi-calendar-week fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm h-100 border-0" style="border-left:4px solid #36b9cc!important;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-xs fw-bold text-info text-uppercase mb-1">This Month</div>
+                            <div class="h4 mb-0 fw-bold">$@Model.MonthRevenue.ToString("N2")</div>
+                            <small class="text-muted">@Model.MonthOrders orders this month</small>
+                        </div>
+                        <div class="text-info opacity-25">
+                            <i class="bi bi-calendar-month fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm h-100 border-0" style="border-left:4px solid #f6c23e!important;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-xs fw-bold text-warning text-uppercase mb-1">Avg. Daily Revenue</div>
+                            @{
+                                var avgDaily = Model.DailySales.Any() ? Model.DailySales.Average(d => d.Revenue) : 0;
+                            }
+                            <div class="h4 mb-0 fw-bold">$@avgDaily.ToString("N2")</div>
+                            <small class="text-muted">Last 7 days average</small>
+                        </div>
+                        <div class="text-warning opacity-25">
+                            <i class="bi bi-bar-chart-line fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Daily Revenue Chart -->
+        <div class="col-xl-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-semibold"><i class="bi bi-bar-chart me-2 text-primary"></i>Daily Revenue — Last 7 Days</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="dailyRevenueChart" style="height:280px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Products -->
+        <div class="col-xl-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h6 class="mb-0 fw-semibold"><i class="bi bi-trophy me-2 text-warning"></i>Top Products This Month</h6>
+                </div>
+                <div class="card-body p-0">
+                    @if (!Model.TopProducts.Any())
+                    {
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-cup-hot display-4 d-block mb-2"></i>
+                            <p>No sales data yet.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var item in Model.TopProducts.Select((p, i) => new { Product = p, Index = i }))
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
+                                             style="width:32px;height:32px;font-size:0.85rem;flex-shrink:0;">
+                                            @(item.Index + 1)
+                                        </div>
+                                        <div>
+                                            <p class="mb-0 fw-medium small">@item.Product.ProductName</p>
+                                            <small class="text-muted">@item.Product.QuantitySold sold</small>
+                                        </div>
+                                    </div>
+                                    <span class="fw-bold text-success small">$@item.Product.Revenue.ToString("N0")</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Sales Table -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h6 class="mb-0 fw-semibold"><i class="bi bi-table me-2 text-primary"></i>Daily Breakdown — Last 7 Days</h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Orders</th>
+                            <th>Revenue</th>
+                            <th>Avg. per Order</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var day in Model.DailySales)
+                        {
+                            <tr>
+                                <td class="fw-medium">@day.Date</td>
+                                <td>@day.OrderCount</td>
+                                <td class="fw-semibold text-success">$@day.Revenue.ToString("N2")</td>
+                                <td class="text-muted">
+                                    @(day.OrderCount > 0 ? $"${(day.Revenue / day.OrderCount):N2}" : "—")
+                                </td>
+                            </tr>
+                        }
+                        <tr class="table-light fw-bold">
+                            <td>Total</td>
+                            <td>@Model.DailySales.Sum(d => d.OrderCount)</td>
+                            <td class="text-success">$@Model.DailySales.Sum(d => d.Revenue).ToString("N2")</td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DailySales.Select(d => d.Date)));
+        const revenues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DailySales.Select(d => d.Revenue)));
+        const orders = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DailySales.Select(d => d.OrderCount)));
+
+        const ctx = document.getElementById('dailyRevenueChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Revenue ($)',
+                        data: revenues,
+                        backgroundColor: 'rgba(78,115,223,0.7)',
+                        borderColor: 'rgba(78,115,223,1)',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Orders',
+                        data: orders,
+                        type: 'line',
+                        borderColor: 'rgba(28,200,138,1)',
+                        backgroundColor: 'rgba(28,200,138,0.1)',
+                        pointBackgroundColor: 'rgba(28,200,138,1)',
+                        tension: 0.3,
+                        fill: false,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => {
+                                if (ctx.datasetIndex === 0) return ` Revenue: $${ctx.parsed.y.toFixed(2)}`;
+                                return ` Orders: ${ctx.parsed.y}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: { type: 'linear', position: 'left', beginAtZero: true, ticks: { callback: v => '$' + v } },
+                    y1: { type: 'linear', position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } }
+                }
+            }
+        });
+    </script>
+}

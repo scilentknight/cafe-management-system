@@ -1,0 +1,91 @@
+@model HeaderViewModel
+
+<header class="admin-header">
+    <div class="header-left">
+        <button class="btn sidebar-toggle" id="sidebarToggle" type="button">
+            <i class="bi bi-list fs-4"></i>
+        </button>
+
+        <div class="header-search d-none d-md-flex">
+            <i class="bi bi-search"></i>
+            <input type="text" class="form-control" placeholder="Search..." id="globalSearch" />
+        </div>
+    </div>
+
+    <div class="header-right">
+        <!-- Current Date -->
+        <div class="header-date d-none d-lg-flex">
+            <i class="bi bi-calendar3 me-1"></i>
+            <span>@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</span>
+        </div>
+
+        <!-- Dark Mode Toggle -->
+        <button class="btn header-icon-btn" id="darkModeToggle" title="Toggle dark mode">
+            <i class="bi bi-moon-stars" id="darkModeIcon"></i>
+        </button>
+
+        <!-- Notifications -->
+        <div class="dropdown">
+            <button class="btn header-icon-btn position-relative" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+                <i class="bi bi-bell"></i>
+                @if (Model.UnreadNotifications > 0)
+                {
+                    <span class="notification-badge">@Model.UnreadNotifications</span>
+                }
+            </button>
+            <div class="dropdown-menu dropdown-menu-end notification-dropdown">
+                <div class="dropdown-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">Notifications</h6>
+                    <a href="/Notification" class="text-primary text-decoration-none small">View All</a>
+                </div>
+                <div class="dropdown-divider"></div>
+                <div class="notification-list">
+                    <p class="text-muted text-center py-3 mb-0 small">No new notifications</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Dropdown -->
+        <div class="dropdown">
+            <button class="btn header-user-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="user-avatar">
+                    @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                    {
+                        <img src="@Model.AvatarUrl" alt="Avatar" />
+                    }
+                    else
+                    {
+                        <span>@Model.FullName[0]</span>
+                    }
+                </div>
+                <div class="user-info d-none d-md-block">
+                    <span class="user-name">@Model.FullName</span>
+                    <span class="user-role">@Model.Role</span>
+                </div>
+                <i class="bi bi-chevron-down ms-1 d-none d-md-inline"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+                <li class="dropdown-header">
+                    <strong>@Model.FullName</strong><br />
+                    <small class="text-muted">@Model.Email</small>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li><a class="dropdown-item" href="/Profile"><i class="bi bi-person me-2"></i>Profile</a></li>
+                <li><a class="dropdown-item" href="/Profile/ChangePassword"><i class="bi bi-key me-2"></i>Change Password</a></li>
+                @if (Model.CanViewSettings)
+                {
+                    <li><a class="dropdown-item" href="/Settings"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                }
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                    <form asp-controller="Home" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dropdown-item text-danger">
+                            <i class="bi bi-box-arrow-left me-2"></i>Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>

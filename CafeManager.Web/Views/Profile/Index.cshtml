@@ -1,0 +1,132 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "_AdminLayout";
+    var initials = (Model.FirstName.Length > 0 ? Model.FirstName[0].ToString() : "") +
+                   (Model.LastName.Length > 0 ? Model.LastName[0].ToString() : "");
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800"><i class="bi bi-person-circle text-primary me-2"></i>My Profile</h1>
+            <p class="text-muted small mb-0">Manage your personal information and account settings.</p>
+        </div>
+        <a asp-action="ChangePassword" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-key me-1"></i>Change Password
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Profile Card -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm text-center">
+                <div class="card-body py-5">
+                    <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle bg-primary text-white"
+                         style="width:90px;height:90px;font-size:2rem;font-weight:700;">
+                        @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                        {
+                            <img src="@Model.AvatarUrl" alt="Avatar" class="rounded-circle w-100 h-100 object-fit-cover" />
+                        }
+                        else
+                        {
+                            @initials
+                        }
+                    </div>
+                    <h5 class="mb-1 fw-semibold">@Model.FirstName @Model.LastName</h5>
+                    <span class="badge bg-primary-subtle text-primary mb-2">@Model.Role</span>
+                    <p class="text-muted small mb-1"><i class="bi bi-envelope me-1"></i>@Model.Email</p>
+                    @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                    {
+                        <p class="text-muted small mb-1"><i class="bi bi-telephone me-1"></i>@Model.PhoneNumber</p>
+                    }
+                    @if (Model.LastLoginAt.HasValue)
+                    {
+                        <p class="text-muted small mb-0 mt-3">
+                            <i class="bi bi-clock-history me-1"></i>
+                            Last login: @Model.LastLoginAt.Value.ToLocalTime().ToString("MMM dd, yyyy HH:mm")
+                        </p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h6 class="mb-0 fw-semibold"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Profile</h6>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Index" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3 d-none" id="validationSummary"></div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="FirstName" class="form-label fw-medium">First Name <span class="text-danger">*</span></label>
+                                <input asp-for="FirstName" class="form-control" placeholder="Enter first name" />
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="LastName" class="form-label fw-medium">Last Name <span class="text-danger">*</span></label>
+                                <input asp-for="LastName" class="form-control" placeholder="Enter last name" />
+                                <span asp-validation-for="LastName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label fw-medium">Email Address</label>
+                                <input asp-for="Email" class="form-control bg-light" readonly />
+                                <small class="text-muted">Email cannot be changed here.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="PhoneNumber" class="form-label fw-medium">Phone Number</label>
+                                <input asp-for="PhoneNumber" class="form-control" placeholder="+1 (555) 000-0000" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 justify-content-end mt-4">
+                            <button type="reset" class="btn btn-light border">Reset</button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i>Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Account Info -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="mb-0 fw-semibold"><i class="bi bi-shield-check me-2 text-success"></i>Account Security</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <div>
+                            <p class="mb-0 fw-medium">Password</p>
+                            <small class="text-muted">Keep your account secure with a strong password.</small>
+                        </div>
+                        <a asp-action="ChangePassword" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-key me-1"></i>Change
+                        </a>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center py-2">
+                        <div>
+                            <p class="mb-0 fw-medium">Role</p>
+                            <small class="text-muted">Your access level in the system.</small>
+                        </div>
+                        <span class="badge bg-primary">@Model.Role</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Show validation summary if errors exist
+        const summary = document.getElementById('validationSummary');
+        if (summary && summary.querySelector('li')) summary.classList.remove('d-none');
+    </script>
+}

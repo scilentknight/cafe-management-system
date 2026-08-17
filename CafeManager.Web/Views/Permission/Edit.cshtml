@@ -1,0 +1,197 @@
+﻿@model CafeManager.Web.ViewModels.PermissionFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Permission";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                Edit Permission
+            </h1>
+
+            <p class="text-muted small mb-0">
+                Update permission information.
+            </p>
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary btn-sm">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Permissions
+
+        </a>
+
+    </div>
+
+
+    <div class="row">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <form asp-action="Edit"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger small mb-3">
+                        </div>
+
+
+                        <!-- Permission name -->
+                        <div class="mb-4">
+
+                            <label asp-for="Name"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <input asp-for="Name"
+                                   class="form-control"
+                                   placeholder="Example: Products.View" />
+
+                            <span asp-validation-for="Name"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Description -->
+                        <div class="mb-4">
+
+                            <label asp-for="Description"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <textarea asp-for="Description"
+                                      class="form-control"
+                                      rows="4"
+                                      placeholder="Permission description">
+                        </textarea>
+
+                            <span asp-validation-for="Description"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Module -->
+                        <div class="mb-4">
+
+                            <label asp-for="Module"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <input asp-for="Module"
+                                   class="form-control"
+                                   list="moduleOptions"
+                                   placeholder="Example: Products" />
+
+                            <datalist id="moduleOptions">
+                                @foreach (var module in (IEnumerable<string>)(ViewBag.Modules ?? new List<string>()))
+                                {
+                                    <option value="@module"></option>
+                                }
+                            </datalist>
+
+                            <span asp-validation-for="Module"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Active -->
+                        <div class="mb-4 form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label"></label>
+                        </div>
+
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a asp-action="Index"
+                               class="btn btn-light">
+                                Cancel
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-check-lg me-1"></i>
+                                Save Changes
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Information -->
+        <div class="col-lg-4">
+
+            <div class="card shadow-sm bg-light">
+
+                <div class="card-body">
+
+                    <h6 class="fw-bold">
+
+                        <i class="bi bi-shield-lock text-primary me-2"></i>
+
+                        Permission
+
+                    </h6>
+
+                    <hr />
+
+                    <p class="small text-muted">
+                        Permissions are assigned to roles.
+                    </p>
+
+                    <p class="small text-muted">
+                        Users receive permissions through their assigned
+                        roles.
+                    </p>
+
+                    <div class="alert alert-info small mb-0">
+
+                        <i class="bi bi-info-circle me-1"></i>
+
+                        Changing the permission name will also change the
+                        permission name displayed for every role that uses it.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,256 @@
+@model PosViewModel
+@{
+    ViewData["Title"] = "Point of Sale";
+    // Using a simpler layout or just adapting admin layout to full width
+    Layout = "_AdminLayout";
+}
+
+@Html.AntiForgeryToken()
+
+<style>
+    .pos-product-card { cursor: pointer; transition: transform 0.2s; }
+    .pos-product-card:hover { transform: scale(1.02); }
+    .cart-item { border-bottom: 1px solid #eee; padding: 10px 0; }
+    .pos-categories { overflow-x: auto; white-space: nowrap; padding-bottom: 10px; }
+    .category-btn { margin-right: 10px; }
+</style>
+
+<div class="container-fluid px-2">
+    <div class="row h-100">
+        <!-- Left Side: Menu -->
+        <div class="col-lg-8 border-end pb-4">
+            <h4 class="mt-3 mb-3">Menu</h4>
+            
+            <!-- Category Tabs -->
+            <div class="pos-categories mb-4">
+                <button class="btn btn-primary category-btn" onclick="filterCategory('all')">All</button>
+                @foreach (var cat in Model.Categories)
+                {
+                    <button class="btn btn-outline-primary category-btn" onclick="filterCategory('cat-@cat.Id')">@cat.Name</button>
+                }
+            </div>
+
+            <!-- Products Grid -->
+            <div class="row g-3" id="products-container">
+                @foreach (var cat in Model.Categories)
+                {
+                    foreach (var product in cat.Products)
+                    {
+                        <div class="col-md-4 col-lg-3 product-item" data-category="cat-@cat.Id">
+                            <div class="card h-100 shadow-sm pos-product-card" onclick="addToCart(@product.Id, '@product.Name.Replace("'", "\\'")', @product.Price)">
+                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                {
+                                    <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name" style="height:120px; object-fit:cover;">
+                                }
+                                else
+                                {
+                                    <div class="bg-light text-center py-4 text-muted" style="height:120px;">
+                                        <i class="bi bi-image" style="font-size: 2rem;"></i>
+                                    </div>
+                                }
+                                <div class="card-body text-center p-2">
+                                    <h6 class="card-title mb-1 text-truncate">@product.Name</h6>
+                                    <span class="badge bg-success">$@product.Price.ToString("0.00")</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- Right Side: Cart -->
+        <div class="col-lg-4 bg-light pb-4 shadow-inner" style="min-height: calc(100vh - 60px);">
+            <h4 class="mt-3 mb-3">Current Order</h4>
+
+            <div class="mb-3">
+                <select id="customerId" class="form-select form-select-sm mb-2" asp-items="Model.Customers">
+                    <option value="">-- Walk-in Customer --</option>
+                </select>
+                <select id="tableId" class="form-select form-select-sm mb-2" asp-items="Model.Tables">
+                    <option value="">-- Takeaway / No Table --</option>
+                </select>
+            </div>
+
+            <!-- Cart Items -->
+            <div id="cart-container" class="bg-white p-2 rounded shadow-sm mb-3" style="min-height: 250px; max-height: 400px; overflow-y: auto;">
+                <div id="empty-cart-msg" class="text-center text-muted py-5">
+                    <i class="bi bi-cart3 fs-1 d-block mb-2"></i>
+                    Cart is empty
+                </div>
+                <div id="cart-items"></div>
+            </div>
+
+            <!-- Totals -->
+            <div class="bg-white p-3 rounded shadow-sm mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">SubTotal</span>
+                    <span id="subtotal-lbl" class="fw-bold">$0.00</span>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Tax (10%)</span>
+                    <span id="tax-lbl" class="fw-bold">$0.00</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 pb-2 border-bottom">
+                    <span class="text-muted">Discount</span>
+                    <span>
+                        <input type="number" id="discount-val" class="form-control form-control-sm text-end w-50 ms-auto" value="0" min="0" step="0.01" onchange="updateTotals()">
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-0">Total</h5>
+                    <h5 class="mb-0 text-primary" id="total-lbl">$0.00</h5>
+                </div>
+            </div>
+
+            <!-- Payment Options -->
+            <div class="mb-3">
+                <select id="paymentMethod" class="form-select mb-2" asp-items="Html.GetEnumSelectList<CafeManager.Web.Enums.PaymentMethod>()"></select>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="isPaid" checked>
+                    <label class="form-check-label fw-bold" for="isPaid">Mark as Paid</label>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <button class="btn btn-success w-100 py-3 fw-bold fs-5 shadow-sm" onclick="submitOrder()">
+                <i class="bi bi-check2-circle me-2"></i> Place Order
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let cart = [];
+
+        function filterCategory(catClass) {
+            $('.category-btn').removeClass('btn-primary').addClass('btn-outline-primary');
+            event.target.classList.remove('btn-outline-primary');
+            event.target.classList.add('btn-primary');
+
+            if (catClass === 'all') {
+                $('.product-item').show();
+            } else {
+                $('.product-item').hide();
+                $('.product-item[data-category="' + catClass + '"]').show();
+            }
+        }
+
+        function addToCart(id, name, price) {
+            let existingItem = cart.find(i => i.productId === id);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ productId: id, name: name, price: price, quantity: 1, notes: "" });
+            }
+            renderCart();
+        }
+
+        function updateQty(id, delta) {
+            let item = cart.find(i => i.productId === id);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.productId !== id);
+                }
+                renderCart();
+            }
+        }
+
+        function renderCart() {
+            const container = $('#cart-items');
+            container.empty();
+
+            if (cart.length === 0) {
+                $('#empty-cart-msg').show();
+            } else {
+                $('#empty-cart-msg').hide();
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    const html = `
+                        <div class="cart-item">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold text-truncate" style="max-width: 150px;">${item.name}</span>
+                                <span class="fw-bold">$${itemTotal.toFixed(2)}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted small">$${item.price.toFixed(2)} ea</span>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-secondary px-2" onclick="updateQty(${item.productId}, -1)">-</button>
+                                    <button class="btn btn-light px-3" disabled>${item.quantity}</button>
+                                    <button class="btn btn-outline-secondary px-2" onclick="updateQty(${item.productId}, 1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.append(html);
+                });
+            }
+            updateTotals();
+        }
+
+        function updateTotals() {
+            let subtotal = 0;
+            cart.forEach(i => { subtotal += (i.price * i.quantity); });
+
+            let tax = subtotal * 0.10;
+            let discount = parseFloat($('#discount-val').val()) || 0;
+            // Client-side display only — the server clamps this again and is
+            // the actual source of truth for what gets charged.
+            discount = Math.max(0, Math.min(discount, subtotal));
+            let total = subtotal + tax - discount;
+            if (total < 0) total = 0;
+
+            $('#subtotal-lbl').text('$' + subtotal.toFixed(2));
+            $('#tax-lbl').text('$' + tax.toFixed(2));
+            $('#total-lbl').text('$' + total.toFixed(2));
+        }
+
+        function submitOrder() {
+            if (cart.length === 0) {
+                alert("Cart is empty!");
+                return;
+            }
+
+            const customerId = $('#customerId').val();
+            const tableId = $('#tableId').val();
+            const discount = parseFloat($('#discount-val').val()) || 0;
+            const paymentMethod = $('#paymentMethod').val();
+            const isPaid = $('#isPaid').is(':checked');
+
+            const payload = {
+                customerId: customerId ? parseInt(customerId) : null,
+                tableId: tableId ? parseInt(tableId) : null,
+                discount: discount,
+                paymentMethod: parseInt(paymentMethod),
+                isPaid: isPaid,
+                items: cart.map(i => ({ productId: i.productId, quantity: i.quantity, notes: i.notes }))
+            };
+
+            $.ajax({
+                url: '/Pos/SubmitOrder',
+                type: 'POST',
+                contentType: 'application/json',
+                headers: { 'X-CSRF-TOKEN': $('input[name="__RequestVerificationToken"]').val() },
+                data: JSON.stringify(payload),
+                success: function(res) {
+                    if (res.success) {
+                        alert("Order Placed Successfully! Order #: " + res.orderNumber);
+                        cart = [];
+                        $('#discount-val').val('0');
+                        $('#customerId').val('');
+                        $('#tableId').val('');
+                        renderCart();
+                    } else {
+                        alert("Error: " + res.message);
+                    }
+                },
+                error: function(err) {
+                    alert("Failed to submit order. Please check the server logs.");
+                    console.error(err);
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,112 @@
+@model RolePermissionsViewModel
+@{
+    ViewData["Title"] = "Manage Permissions";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Permissions for "@Model.RoleName"</h1>
+            <p class="text-muted small mb-0">Choose exactly what this role can see and do. Changes apply immediately to every user assigned to it.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to Roles</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <form asp-action="Permissions" asp-route-id="@Model.RoleId" method="post">
+        <input type="hidden" name="id" value="@Model.RoleId" />
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <span class="fw-bold">@Model.Modules.Sum(m => m.Permissions.Count) permissions across @Model.Modules.Count modules</span>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="setAllCheckboxes(true)">Select All</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="setAllCheckboxes(false)">Unselect All</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            @foreach (var module in Model.Modules)
+            {
+                <div class="col-lg-6 mb-3">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                            <div class="form-check mb-0">
+                                <input type="checkbox"
+                                       class="form-check-input module-toggle"
+                                       id="module-@module.Module"
+                                       data-module="@module.Module"
+                                       onchange="toggleModule('@module.Module', this.checked)" />
+                                <label class="form-check-label fw-bold" for="module-@module.Module">@module.Module</label>
+                            </div>
+                        </div>
+                        <div class="card-body py-2">
+                            @foreach (var permission in module.Permissions)
+                            {
+                                <div class="form-check mb-1">
+                                    <input type="checkbox"
+                                           class="form-check-input permission-checkbox module-@module.Module"
+                                           name="permissionIds"
+                                           value="@permission.Id"
+                                           id="perm-@permission.Id"
+                                           checked="@permission.IsChecked" />
+                                    <label class="form-check-label" for="perm-@permission.Id">
+                                        @permission.Name
+                                        @if (!string.IsNullOrWhiteSpace(permission.Description))
+                                        {
+                                            <span class="text-muted small d-block">@permission.Description</span>
+                                        }
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-2 mb-4">
+            <a asp-action="Index" class="btn btn-light">Cancel</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i> Save Permissions</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleModule(moduleName, checked) {
+            document.querySelectorAll('.module-' + moduleName).forEach(function (cb) {
+                cb.checked = checked;
+            });
+        }
+
+        function setAllCheckboxes(checked) {
+            document.querySelectorAll('.permission-checkbox').forEach(function (cb) { cb.checked = checked; });
+            document.querySelectorAll('.module-toggle').forEach(function (cb) { cb.checked = checked; });
+        }
+
+        // Reflect each module's checkbox state on load based on its children.
+        document.querySelectorAll('.module-toggle').forEach(function (toggle) {
+            var moduleName = toggle.getAttribute('data-module');
+            var children = document.querySelectorAll('.module-' + moduleName);
+            toggle.checked = children.length > 0 && Array.prototype.every.call(children, function (c) { return c.checked; });
+        });
+    </script>
+}

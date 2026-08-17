@@ -1,0 +1,207 @@
+﻿@model CafeManager.Web.ViewModels.PermissionFormViewModel
+
+@{
+    ViewData["Title"] = "Create Permission";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                Create Permission
+            </h1>
+
+            <p class="text-muted small mb-0">
+                Add a new permission to the system.
+            </p>
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary btn-sm">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Permissions
+
+        </a>
+
+    </div>
+
+
+    <div class="row">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <form asp-action="Create"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger small mb-3">
+                        </div>
+
+
+                        <!-- Permission name -->
+                        <div class="mb-4">
+
+                            <label asp-for="Name"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <input asp-for="Name"
+                                   class="form-control"
+                                   placeholder="Example: Products.View" />
+
+                            <div class="form-text">
+                                Use a clear permission name such as
+                                Products.View, Products.Create or Orders.Delete.
+                            </div>
+
+                            <span asp-validation-for="Name"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Description -->
+                        <div class="mb-4">
+
+                            <label asp-for="Description"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <textarea asp-for="Description"
+                                      class="form-control"
+                                      rows="4"
+                                      placeholder="Describe what this permission allows the user to do.">
+                        </textarea>
+
+                            <span asp-validation-for="Description"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Module -->
+                        <div class="mb-4">
+
+                            <label asp-for="Module"
+                                   class="form-label fw-bold">
+                            </label>
+
+                            <input asp-for="Module"
+                                   class="form-control"
+                                   list="moduleOptions"
+                                   placeholder="Example: Products" />
+
+                            <datalist id="moduleOptions">
+                                @foreach (var module in (IEnumerable<string>)(ViewBag.Modules ?? new List<string>()))
+                                {
+                                    <option value="@module"></option>
+                                }
+                            </datalist>
+
+                            <div class="form-text">
+                                Groups this permission in the role permission matrix.
+                            </div>
+
+                            <span asp-validation-for="Module"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+
+                        <!-- Active -->
+                        <div class="mb-4 form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label"></label>
+                        </div>
+
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a asp-action="Index"
+                               class="btn btn-light">
+                                Cancel
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-check-lg me-1"></i>
+                                Create Permission
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Information -->
+        <div class="col-lg-4">
+
+            <div class="card shadow-sm bg-light">
+
+                <div class="card-body">
+
+                    <h6 class="fw-bold">
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+                        Permission Naming
+                    </h6>
+
+                    <hr />
+
+                    <p class="small text-muted">
+                        Permissions define individual actions that a user
+                        can perform in the system.
+                    </p>
+
+                    <p class="small text-muted mb-2">
+                        Recommended format:
+                    </p>
+
+                    <ul class="small text-muted">
+
+                        <li>Products.View</li>
+                        <li>Products.Create</li>
+                        <li>Products.Edit</li>
+                        <li>Products.Delete</li>
+                        <li>Orders.View</li>
+                        <li>Orders.Create</li>
+                        <li>Orders.Delete</li>
+                        <li>Reports.View</li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,270 @@
+@{
+    ViewData["Title"] = "Welcome";
+    Layout = "_Layout";
+}
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<nav class="navbar navbar-expand-lg landing-navbar fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-cup-hot-fill me-2"></i>CaféManager
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+                <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                <li class="nav-item ms-lg-3">
+                    <a class="btn btn-accent btn-sm px-3" asp-action="Login">Login</a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="btn btn-accent btn-sm px-3" asp-action="Register">Register</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ═══════════════ HERO SECTION ═══════════════ -->
+<section class="hero-section">
+    <div class="hero-bg-effects">
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+        <div class="hero-orb hero-orb-3"></div>
+    </div>
+    <div class="container">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <span class="hero-badge">
+                        <i class="bi bi-stars me-1"></i> Modern Cafe Management
+                    </span>
+                    <h1 class="hero-title">
+                        Manage Your Café
+                        <span class="gradient-text">Like a Pro</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        Streamline operations, track orders in real-time, manage inventory,
+                        and grow your business with our powerful all-in-one cafe management platform.
+                    </p>
+                    <div class="hero-actions">
+                        <a asp-action="Register" class="btn btn-hero-primary btn-lg">
+                            <i class="bi bi-rocket-takeoff me-2"></i>Get Started Free
+                        </a>
+                        <a href="#features" class="btn btn-hero-outline btn-lg">
+                            <i class="bi bi-play-circle me-2"></i>Learn More
+                        </a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="hero-stat">
+                            <span class="stat-number">500+</span>
+                            <span class="stat-label">Cafes</span>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="stat-number">50K+</span>
+                            <span class="stat-label">Orders/Day</span>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="stat-number">99.9%</span>
+                            <span class="stat-label">Uptime</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block">
+                <div class="hero-visual">
+                    <div class="dashboard-preview">
+                        <div class="preview-header">
+                            <div class="preview-dots">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <span class="preview-title">Dashboard</span>
+                        </div>
+                        <div class="preview-body">
+                            <div class="preview-cards">
+                                <div class="preview-card pc-blue">
+                                    <i class="bi bi-currency-dollar"></i>
+                                    <div>
+                                        <small>Revenue</small>
+                                        <strong>$12,450</strong>
+                                    </div>
+                                </div>
+                                <div class="preview-card pc-green">
+                                    <i class="bi bi-cart-check"></i>
+                                    <div>
+                                        <small>Orders</small>
+                                        <strong>342</strong>
+                                    </div>
+                                </div>
+                                <div class="preview-card pc-purple">
+                                    <i class="bi bi-people"></i>
+                                    <div>
+                                        <small>Customers</small>
+                                        <strong>1,205</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="preview-chart">
+                                <div class="chart-bars">
+                                    <div class="chart-bar" style="height: 40%"></div>
+                                    <div class="chart-bar" style="height: 65%"></div>
+                                    <div class="chart-bar" style="height: 50%"></div>
+                                    <div class="chart-bar" style="height: 80%"></div>
+                                    <div class="chart-bar" style="height: 70%"></div>
+                                    <div class="chart-bar" style="height: 90%"></div>
+                                    <div class="chart-bar" style="height: 75%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ FEATURES ═══════════════ -->
+<section class="features-section" id="features">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-badge">Features</span>
+            <h2 class="section-title">Everything You Need to Run Your Café</h2>
+            <p class="section-subtitle">Powerful tools designed for modern cafe operations</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon fi-blue"><i class="bi bi-speedometer2"></i></div>
+                    <h4>Real-Time Dashboard</h4>
+                    <p>Monitor sales, orders, and performance metrics with beautiful analytics and live updates.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon fi-green"><i class="bi bi-cash-stack"></i></div>
+                    <h4>POS System</h4>
+                    <p>Fast, intuitive point-of-sale terminal with quick order creation and payment processing.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon fi-purple"><i class="bi bi-fire"></i></div>
+                    <h4>Kitchen Display</h4>
+                    <p>Real-time kitchen queue management with priority ordering and status tracking.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon fi-orange"><i class="bi bi-box-seam"></i></div>
+                    <h4>Inventory Control</h4>
+                    <p>Track stock levels, set reorder alerts, and manage suppliers all in one place.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon fi-pink"><i class="bi bi-people"></i></div>
+                    <h4>Staff Management</h4>
+                    <p>Employee profiles, attendance tracking, role-based access, and performance monitoring.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon fi-teal"><i class="bi bi-graph-up-arrow"></i></div>
+                    <h4>Sales Analytics</h4>
+                    <p>Comprehensive reports with trends, top products, and revenue insights.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ ABOUT ═══════════════ -->
+<section class="about-section" id="about">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <span class="section-badge">About</span>
+                <h2 class="section-title">Built for Cafés That Mean Business</h2>
+                <p class="about-text">
+                    CaféManager is designed from the ground up for cafe owners and managers who demand
+                    professional-grade tools. From a single espresso bar to multi-location chains,
+                    our platform scales with your ambitions.
+                </p>
+                <div class="about-checklist">
+                    <div class="check-item"><i class="bi bi-check-circle-fill"></i><span>Multi-role access control</span></div>
+                    <div class="check-item"><i class="bi bi-check-circle-fill"></i><span>Real-time order tracking</span></div>
+                    <div class="check-item"><i class="bi bi-check-circle-fill"></i><span>Advanced reporting & analytics</span></div>
+                    <div class="check-item"><i class="bi bi-check-circle-fill"></i><span>Inventory & supplier management</span></div>
+                    <div class="check-item"><i class="bi bi-check-circle-fill"></i><span>Responsive design for any device</span></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="about-metrics">
+                    <div class="metric-card mc-1">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                        <h3>Lightning Fast</h3>
+                        <p>Optimized for speed with sub-second response times</p>
+                    </div>
+                    <div class="metric-card mc-2">
+                        <i class="bi bi-shield-check"></i>
+                        <h3>Enterprise Security</h3>
+                        <p>Role-based authorization with full audit trails</p>
+                    </div>
+                    <div class="metric-card mc-3">
+                        <i class="bi bi-arrows-angle-expand"></i>
+                        <h3>Fully Scalable</h3>
+                        <p>Grows with your business from 1 to 100+ locations</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ CTA ═══════════════ -->
+<section class="cta-section" id="contact">
+    <div class="container text-center">
+        <h2 class="cta-title">Ready to Transform Your Café?</h2>
+        <p class="cta-text">Join hundreds of cafes already using CaféManager to streamline operations.</p>
+        <a asp-action="Register"
+           class="btn btn-hero-primary btn-lg"
+           style="transition: transform 0.3s ease, box-shadow 0.3s ease;"
+           onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(0,0,0,0.2)'"
+           onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+            <i class="bi bi-rocket-takeoff me-2"></i>Start Free Trial
+        </a>
+    </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer class="landing-footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h5><i class="bi bi-cup-hot-fill me-2"></i>CaféManager</h5>
+                <p class="text-slate">Modern cafe management solution for forward-thinking businesses.</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h6>Quick Links</h6>
+                <ul class="footer-links">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a asp-action="Login">Login</a></li>
+                    <li><a asp-action="Register">Register</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h6>Contact</h6>
+                <ul class="footer-links">
+                    <li><i class="bi bi-envelope me-2"></i>support@cafemanager.com</li>
+                    <li><i class="bi bi-telephone me-2"></i>+977-9861252006</li>
+                </ul>
+            </div>
+        </div>
+        <hr class="border-secondary" />
+        <p class="text-center text-slate mb-0">&copy; @DateTime.Now.Year CaféManager. All rights reserved.</p>
+    </div>
+</footer>

@@ -1,0 +1,86 @@
+/* ═══════════════ GLOBAL VARIABLES ═══════════════ */
+:root {
+    /* Color Palette */
+    --c-primary: #3b82f6;
+    --c-primary-hover: #2563eb;
+    --c-secondary: #64748b;
+    --c-success: #10b981;
+    --c-warning: #f59e0b;
+    --c-danger: #ef4444;
+    --c-info: #0ea5e9;
+    --c-dark: #0f172a;
+    --c-light: #f8fafc;
+    
+    /* Backgrounds & Text */
+    --bg-main: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-sidebar: #1e293b;
+    --text-main: #334155;
+    --text-muted: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    
+    /* UI Elements */
+    --border-color: #e2e8f0;
+    --border-radius: 12px;
+    --border-radius-sm: 8px;
+    --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    --box-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    
+    /* Transitions */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.3s ease;
+}
+
+/* Dark Mode Variables */
+[data-bs-theme="dark"] {
+    --bg-main: #0f172a;
+    --bg-card: #1e293b;
+    --bg-sidebar: #0b0f19;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+}
+
+/* ═══════════════ TYPOGRAPHY & BASE ═══════════════ */
+body {
+    font-family: 'Inter', sans-serif;
+    color: var(--text-main);
+    background-color: var(--bg-main);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    color: var(--c-dark);
+}
+
+[data-bs-theme="dark"] h1, [data-bs-theme="dark"] h2, 
+[data-bs-theme="dark"] h3, [data-bs-theme="dark"] h4, 
+[data-bs-theme="dark"] h5, [data-bs-theme="dark"] h6 {
+    color: var(--c-light);
+}
+
+/* ═══════════════ UTILITIES ═══════════════ */
+.btn-primary {
+    background-color: var(--c-primary);
+    border-color: var(--c-primary);
+}
+
+.btn-primary:hover {
+    background-color: var(--c-primary-hover);
+    border-color: var(--c-primary-hover);
+}
+
+.card {
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background-color: var(--bg-card);
+    box-shadow: var(--box-shadow);
+    transition: box-shadow var(--transition-normal);
+}
+
+.card:hover {
+    box-shadow: var(--box-shadow-hover);
+}

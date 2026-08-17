@@ -1,0 +1,22 @@
+/* ═══════════════ DASHBOARD ═══════════════ */
+
+.summary-card {
+    border-left-width: 4px;
+    border-left-style: solid;
+}
+.border-left-primary { border-left-color: var(--c-primary); }
+.border-left-success { border-left-color: var(--c-success); }
+.border-left-info { border-left-color: var(--c-info); }
+.border-left-warning { border-left-color: var(--c-warning); }
+
+.avatar-sm {
+    width: 32px; height: 32px;
+    font-size: 0.85rem;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0,0,0,0.02);
+}
+[data-bs-theme="dark"] .table-hover tbody tr:hover {
+    background-color: rgba(255,255,255,0.05);
+}

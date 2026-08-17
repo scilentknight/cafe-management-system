@@ -1,0 +1,226 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+            <p class="text-muted small mb-0">Welcome back, @Model.UserFullName! (@Model.UserRole)</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm"><i class="bi bi-download me-1"></i> Report</button>
+            <a href="/Pos" class="btn btn-primary btn-sm"><i class="bi bi-cart-plus me-1"></i> New Order</a>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card summary-card border-left-primary h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Today's Sales</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">$@Model.TodaySales.ToString("N2")</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-cash fs-2 text-gray-300 text-primary opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card summary-card border-left-success h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Orders Today</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TodayOrders</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-receipt fs-2 text-gray-300 text-success opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card summary-card border-left-info h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Available Tables</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.AvailableTables / @(Model.AvailableTables + Model.OccupiedTables)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-grid-3x3-gap fs-2 text-gray-300 text-info opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card summary-card border-left-warning h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Inventory Alerts</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.InventoryAlerts</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-exclamation-triangle fs-2 text-gray-300 text-warning opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Sales Chart -->
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between bg-white">
+                    <h6 class="m-0 font-weight-bold text-primary">Revenue Overview</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle text-muted" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-three-dots-vertical"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow animated--fade-in">
+                            <div class="dropdown-header">Export Options:</div>
+                            <a class="dropdown-item" href="#">Save as PDF</a>
+                            <a class="dropdown-item" href="#">Save as Image</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area" style="height: 300px;">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Status -->
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between bg-white">
+                    <h6 class="m-0 font-weight-bold text-primary">Today's Orders</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie pt-4 pb-2" style="height: 200px;">
+                        <canvas id="ordersChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center small d-flex justify-content-around">
+                        <span class="mr-2">
+                            <i class="bi bi-circle-fill text-success"></i> Completed (@Model.CompletedOrders)
+                        </span>
+                        <span class="mr-2">
+                            <i class="bi bi-circle-fill text-warning"></i> Pending (@Model.PendingOrders)
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Data Rows -->
+    <div class="row g-4 mb-4">
+        <!-- Recent Orders -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Orders</h6>
+                    <a href="/Order" class="btn btn-sm btn-outline-secondary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in Model.RecentOrders)
+                                {
+                                    <tr>
+                                        <td><strong>@order.OrderNumber</strong></td>
+                                        <td>@order.CustomerName</td>
+                                        <td class="text-muted small">@order.Date.ToString("HH:mm")</td>
+                                        <td>$@order.Total.ToString("N2")</td>
+                                        <td>
+                                            @if (order.Status == "Completed")
+                                            {
+                                                <span class="badge bg-success">@order.Status</span>
+                                            }
+                                            else if (order.Status == "Pending")
+                                            {
+                                                <span class="badge bg-warning text-dark">@order.Status</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-info text-dark">@order.Status</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a href="#" class="btn btn-sm btn-light border"><i class="bi bi-search"></i></a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Products -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h6 class="m-0 font-weight-bold text-primary">Top Selling Products</h6>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        @foreach (var item in Model.TopProducts.Select((p, i) => new { Product = p, Index = i }))
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm me-3 bg-light text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                        @(item.Index + 1)
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0">@item.Product.Name</h6>
+                                        <small class="text-muted">@item.Product.OrderCount orders</small>
+                                    </div>
+                                </div>
+                                <span class="fw-bold text-success">$@item.Product.Revenue.ToString("N0")</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Pass data to JS for charts
+        window.dashboardData = {
+            salesLabels: @Html.Raw(Json.Serialize(Model.DailySalesLabels)),
+            salesData: @Html.Raw(Json.Serialize(Model.DailySalesData)),
+            ordersData: [@Model.CompletedOrders, @Model.PendingOrders, @Model.CancelledOrders]
+        };
+    </script>
+}

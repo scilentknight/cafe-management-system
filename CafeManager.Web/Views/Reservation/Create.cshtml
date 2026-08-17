@@ -1,0 +1,85 @@
+@model ReservationFormViewModel
+@{
+    ViewData["Title"] = "Create Reservation";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Add Reservation</h1>
+            <p class="text-muted small mb-0">Book a table for a customer.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to List</a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="CustomerId" class="form-label fw-bold"></label>
+                                <select asp-for="CustomerId" asp-items="Model.AvailableCustomers" class="form-select">
+                                    <option value="">-- Select Customer --</option>
+                                </select>
+                                <span asp-validation-for="CustomerId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="TableId" class="form-label fw-bold"></label>
+                                <select asp-for="TableId" asp-items="Model.AvailableTables" class="form-select">
+                                    <option value="">-- Select Table --</option>
+                                </select>
+                                <span asp-validation-for="TableId" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label asp-for="ReservationDate" class="form-label fw-bold"></label>
+                                <input asp-for="ReservationDate" class="form-control" type="date" />
+                                <span asp-validation-for="ReservationDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="ReservationTime" class="form-label fw-bold"></label>
+                                <input asp-for="ReservationTime" class="form-control" type="time" />
+                                <span asp-validation-for="ReservationTime" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="PartySize" class="form-label fw-bold"></label>
+                                <input asp-for="PartySize" class="form-control" type="number" />
+                                <span asp-validation-for="PartySize" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Status" class="form-label fw-bold"></label>
+                                <select asp-for="Status" asp-items="Model.StatusOptions" class="form-select"></select>
+                                <span asp-validation-for="Status" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label fw-bold"></label>
+                            <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Special requests, allergies, etc."></textarea>
+                            <span asp-validation-for="Notes" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a asp-action="Index" class="btn btn-light">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Create Reservation</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

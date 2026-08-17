@@ -1,0 +1,137 @@
+@model IEnumerable<AuditLogListViewModel>
+@{
+    ViewData["Title"] = "Audit Logs";
+    Layout = "_AdminLayout";
+    int currentPage = (int)(ViewData["CurrentPage"] ?? 1);
+    int totalCount = (int)(ViewData["TotalCount"] ?? 0);
+    int pageSize = (int)(ViewData["PageSize"] ?? 25);
+    int totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+    string? currentFilter = ViewData["CurrentFilter"] as string;
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800"><i class="bi bi-journal-text text-primary me-2"></i>Audit Logs</h1>
+            <p class="text-muted small mb-0">Track all user actions and system events. Total: <strong>@totalCount</strong> records.</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white py-3">
+            <form method="get" asp-action="Index" class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" name="searchString" value="@currentFilter"
+                               class="form-control" placeholder="Search action or entity..." />
+                        <button type="submit" class="btn btn-outline-secondary">Search</button>
+                        @if (!string.IsNullOrEmpty(currentFilter))
+                        {
+                            <a asp-action="Index" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-x"></i>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Timestamp</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Entity</th>
+                            <th>Entity ID</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="bi bi-journal-x display-5 d-block mb-2"></i>
+                                    No audit log entries found.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            int rowNum = (currentPage - 1) * pageSize + 1;
+                            @foreach (var log in Model)
+                            {
+                                var actionBadge = log.Action.ToLower() switch
+                                {
+                                    var a when a.Contains("delete") => "bg-danger-subtle text-danger",
+                                    var a when a.Contains("create") || a.Contains("add") => "bg-success-subtle text-success",
+                                    var a when a.Contains("update") || a.Contains("edit") => "bg-warning-subtle text-warning",
+                                    var a when a.Contains("login") => "bg-info-subtle text-info",
+                                    _ => "bg-secondary-subtle text-secondary"
+                                };
+                                <tr>
+                                    <td class="text-muted">@rowNum</td>
+                                    <td class="text-nowrap">
+                                        <span>@log.Timestamp.ToLocalTime().ToString("yyyy-MM-dd")</span><br />
+                                        <small class="text-muted">@log.Timestamp.ToLocalTime().ToString("HH:mm:ss")</small>
+                                    </td>
+                                    <td>
+                                        <span class="fw-medium">@(log.UserName ?? "System")</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge @actionBadge">@log.Action</span>
+                                    </td>
+                                    <td>@log.Entity</td>
+                                    <td><code class="small">@(log.EntityId ?? "-")</code></td>
+                                    <td class="text-muted">@(log.IpAddress ?? "-")</td>
+                                </tr>
+                                rowNum++;
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (totalPages > 1)
+        {
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3">
+                <small class="text-muted">
+                    Showing @((currentPage - 1) * pageSize + 1)–@(Math.Min(currentPage * pageSize, totalCount)) of @totalCount
+                </small>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+                        @if (currentPage > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-page="@(currentPage - 1)"
+                                   asp-route-searchString="@currentFilter">‹</a>
+                            </li>
+                        }
+                        @for (int p = Math.Max(1, currentPage - 2); p <= Math.Min(totalPages, currentPage + 2); p++)
+                        {
+                            <li class="page-item @(p == currentPage ? "active" : "")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-page="@p"
+                                   asp-route-searchString="@currentFilter">@p</a>
+                            </li>
+                        }
+                        @if (currentPage < totalPages)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-page="@(currentPage + 1)"
+                                   asp-route-searchString="@currentFilter">›</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </div>
+        }
+    </div>
+</div>

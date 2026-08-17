@@ -1,0 +1,131 @@
+@model OrderDetailsViewModel
+@{
+    ViewData["Title"] = "Order Details";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Order @Model.OrderNumber</h1>
+            <p class="text-muted small mb-0">Date: @Model.OrderDate.ToString("g")</p>
+        </div>
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm me-1"><i class="bi bi-pencil me-1"></i> Update Status</a>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to Orders</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Order Items</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Price</th>
+                                    <th>Qty</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@item.ProductName</strong>
+                                            @if (!string.IsNullOrEmpty(item.Notes))
+                                            {
+                                                <div class="small text-muted fst-italic">Note: @item.Notes</div>
+                                            }
+                                        </td>
+                                        <td>$@item.UnitPrice.ToString("0.00")</td>
+                                        <td>@item.Quantity</td>
+                                        <td class="text-end">$@item.Total.ToString("0.00")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light border-top">
+                                <tr>
+                                    <td colspan="3" class="text-end">SubTotal:</td>
+                                    <td class="text-end">$@Model.SubTotal.ToString("0.00")</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end">Tax:</td>
+                                    <td class="text-end">$@Model.Tax.ToString("0.00")</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end">Discount:</td>
+                                    <td class="text-end text-danger">-$@Model.Discount.ToString("0.00")</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                                    <td class="text-end"><strong>$@Model.Total.ToString("0.00")</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Summary</h6>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5 text-muted">Customer:</dt>
+                        <dd class="col-sm-7 fw-bold">@(Model.CustomerName ?? "Walk-in")</dd>
+                        
+                        <dt class="col-sm-5 text-muted">Table:</dt>
+                        <dd class="col-sm-7">@(Model.TableNumber ?? "Takeaway")</dd>
+                        
+                        <dt class="col-sm-5 text-muted">Staff:</dt>
+                        <dd class="col-sm-7">@Model.StaffName</dd>
+
+                        <dt class="col-sm-5 text-muted mt-3">Status:</dt>
+                        <dd class="col-sm-7 mt-3">
+                            <span class="badge bg-secondary">@Model.Status</span>
+                        </dd>
+                        
+                        <dt class="col-sm-5 text-muted">Payment:</dt>
+                        <dd class="col-sm-7">
+                            @if (Model.IsPaid)
+                            {
+                                <span class="badge bg-success">Paid via @Model.PaymentMethod</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Unpaid</span>
+                            }
+                        </dd>
+                    </dl>
+                    
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <hr />
+                        <div class="small">
+                            <strong>Order Notes:</strong>
+                            <p class="text-muted mb-0">@Model.Notes</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,122 @@
+@model IEnumerable<KitchenOrderListViewModel>
+@{
+    ViewData["Title"] = "Kitchen Display";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800"><i class="bi bi-fire text-danger me-2"></i>Kitchen Display System</h1>
+            <p class="text-muted small mb-0">Real-time active order status for kitchen staff.</p>
+        </div>
+        <div>
+            <button class="btn btn-outline-primary btn-sm me-2" onclick="window.location.reload();">
+                <i class="bi bi-arrow-clockwise me-1"></i> Refresh Orders
+            </button>
+            <span class="badge bg-primary fs-6">Active Orders: @Model.Count()</span>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card shadow-sm p-5 text-center my-4">
+            <div class="py-4">
+                <i class="bi bi-check-circle-fill text-success display-1"></i>
+                <h4 class="mt-3">Kitchen is All Caught Up!</h4>
+                <p class="text-muted">No pending orders in queue right now.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var order in Model)
+            {
+                var statusBg = order.Status switch {
+                    OrderStatus.Pending => "border-danger",
+                    OrderStatus.Preparing => "border-warning",
+                    OrderStatus.Ready => "border-success",
+                    _ => "border-secondary"
+                };
+
+                var statusBadge = order.Status switch {
+                    OrderStatus.Pending => "bg-danger",
+                    OrderStatus.Preparing => "bg-warning text-dark",
+                    OrderStatus.Ready => "bg-success",
+                    _ => "bg-secondary"
+                };
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow-sm h-100 border-start border-4 @statusBg">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                            <div>
+                                <h5 class="card-title mb-0 font-weight-bold">Order #@order.OrderNumber</h5>
+                                <small class="text-muted"><i class="bi bi-clock me-1"></i>@order.OrderDate.ToString("hh:mm tt")</small>
+                            </div>
+                            <span class="badge @statusBadge px-3 py-2 fs-6">@order.Status</span>
+                        </div>
+                        <div class="card-body">
+                            @if (!string.IsNullOrEmpty(order.Notes))
+                            {
+                                <div class="alert alert-warning p-2 small mb-3">
+                                    <i class="bi bi-exclamation-triangle me-1"></i><strong>Note:</strong> @order.Notes
+                                </div>
+                            }
+                            <h6 class="text-uppercase text-muted fw-bold small">Items</h6>
+                            <ul class="list-group list-group-flush mb-3">
+                                @foreach (var item in order.Items)
+                                {
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                        <div>
+                                            <span class="fw-bold fs-6 me-2">@item.Quantity x</span>
+                                            <span>@item.ProductName</span>
+                                            @if (!string.IsNullOrEmpty(item.Notes))
+                                            {
+                                                <div class="small text-muted fst-italic">(@item.Notes)</div>
+                                            }
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="card-footer bg-white border-top-0 pt-0 pb-3">
+                            <div class="d-grid gap-2">
+                                @if (order.Status == OrderStatus.Pending)
+                                {
+                                    <form asp-action="UpdateStatus" method="post">
+                                        <input type="hidden" name="id" value="@order.Id" />
+                                        <input type="hidden" name="status" value="@OrderStatus.Preparing" />
+                                        <button type="submit" class="btn btn-warning w-100 fw-bold">
+                                            <i class="bi bi-play-fill me-1"></i> Start Preparing
+                                        </button>
+                                    </form>
+                                }
+                                else if (order.Status == OrderStatus.Preparing)
+                                {
+                                    <form asp-action="UpdateStatus" method="post">
+                                        <input type="hidden" name="id" value="@order.Id" />
+                                        <input type="hidden" name="status" value="@OrderStatus.Ready" />
+                                        <button type="submit" class="btn btn-success w-100 fw-bold">
+                                            <i class="bi bi-check-lg me-1"></i> Mark as Ready
+                                        </button>
+                                    </form>
+                                }
+                                else if (order.Status == OrderStatus.Ready)
+                                {
+                                    <form asp-action="UpdateStatus" method="post">
+                                        <input type="hidden" name="id" value="@order.Id" />
+                                        <input type="hidden" name="status" value="@OrderStatus.Completed" />
+                                        <button type="submit" class="btn btn-outline-success w-100">
+                                            <i class="bi bi-check2-circle me-1"></i> Mark as Completed
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

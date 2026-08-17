@@ -1,0 +1,70 @@
+@model List<SidebarMenuItem>
+
+<nav class="sidebar-nav">
+    <ul class="sidebar-menu">
+        @foreach (var item in Model)
+        {
+            var isActive = IsMenuActive(item);
+            var hasChildren = item.Children != null && item.Children.Count > 0;
+            var isExpanded = hasChildren && item.Children!.Any(c => IsChildActive(c));
+
+            <li class="sidebar-item @(hasChildren ? "has-children" : "") @(isActive ? "active" : "") @(isExpanded ? "open" : "")">
+                @if (hasChildren)
+                {
+                    <a href="javascript:void(0)" class="sidebar-link" data-toggle="submenu">
+                        <i class="bi @item.Icon sidebar-icon"></i>
+                        <span class="sidebar-text">@item.Title</span>
+                        <i class="bi bi-chevron-down sidebar-arrow"></i>
+                    </a>
+                    <ul class="sidebar-submenu" style="@(isExpanded ? "display:block" : "")">
+                        @foreach (var child in item.Children!)
+                        {
+                            <li class="sidebar-subitem @(IsChildActive(child) ? "active" : "")">
+                                <a href="@child.Url" class="sidebar-sublink">
+                                    <i class="bi @child.Icon sidebar-icon"></i>
+                                    <span class="sidebar-text">@child.Title</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <a href="@item.Url" class="sidebar-link @(isActive ? "active" : "")">
+                        <i class="bi @item.Icon sidebar-icon"></i>
+                        <span class="sidebar-text">@item.Title</span>
+                    </a>
+                }
+            </li>
+        }
+
+        <!-- Logout always shown -->
+        <li class="sidebar-item sidebar-logout">
+            <form asp-controller="Home" asp-action="Logout" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="sidebar-link btn-logout">
+                    <i class="bi bi-box-arrow-left sidebar-icon"></i>
+                    <span class="sidebar-text">Logout</span>
+                </button>
+            </form>
+        </li>
+    </ul>
+</nav>
+
+@functions {
+    bool IsMenuActive(SidebarMenuItem item)
+    {
+        var path = ViewContext.HttpContext.Request.Path.Value?.ToLower() ?? "";
+        if (item.Url != null && path.StartsWith(item.Url.ToLower()))
+            return true;
+        if (item.Children != null)
+            return item.Children.Any(c => IsChildActive(c));
+        return false;
+    }
+
+    bool IsChildActive(SidebarMenuItem item)
+    {
+        var path = ViewContext.HttpContext.Request.Path.Value?.ToLower() ?? "";
+        return item.Url != null && path.StartsWith(item.Url.ToLower());
+    }
+}
